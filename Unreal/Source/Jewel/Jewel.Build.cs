@@ -1,0 +1,2 @@
+using UnrealBuildTool;
+public class Jewel : ModuleRules { public Jewel(ReadOnlyTargetRules Target):base(Target){PCHUsage=PCHUsageMode.UseExplicitOrSharedPCHs;PublicDependencyModuleNames.AddRange(new string[]{"Core","CoreUObject","Engine","InputCore","EnhancedInput","UMG"});} }
