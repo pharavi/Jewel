@@ -1,0 +1,2 @@
+using UnrealBuildTool;
+public class JewelEditorTarget : TargetRules { public JewelEditorTarget(TargetInfo Target):base(Target){Type=TargetType.Editor;DefaultBuildSettings=BuildSettingsVersion.V5;ExtraModuleNames.Add("Jewel");} }
