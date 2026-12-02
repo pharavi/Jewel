@@ -35,26 +35,28 @@ function bracelet(stage,v){
  for(let i=0;i<13;i++){const t=(.13+i*.055);row+=bead(52+t*450,138+2*(1-t)*t*sag,10,15,i%4===1?blue:turq);}
  if(stage===0){row+=target(426,146,23,23)+movable(466,74,bead(0,0,14,19));}
  else {row+=bead(426,138+2*.83*.17*sag,14,19)+cord(502,138,554,157,-18);}
- if(stage>=2){row+='<path d="M488 139q13 -15 20 -4t-12 5q-11 -6 6 -11" fill="none" stroke="#d5bd8b" stroke-width="4"/>';}
+ if(stage>=3){row+='<path d="M488 139q13 -15 20 -4t-12 5q-11 -6 6 -11" fill="none" stroke="#d5bd8b" stroke-width="4"/>';}
+ if(stage===2){row+=movable(516,154,'<path d="M-15 -8q20 0 32 17" fill="none" stroke="#e4c890" stroke-width="4"/>')+target(495,137,18,17);}
  return row;
 }
 function inlay(stage,angle){
  let row=`<g filter="url(#jcShadow)"><path d="M103 201Q103 106 198 47Q244 48 304 86Q351 123 339 171Q329 214 261 225Q173 229 103 201Z" fill="#906c37" stroke="${gold}" stroke-width="7"/>`;
  [[152,134,-51],[188,118,-36],[224,112,-18],[258,122,-4],[278,147,12],[277,173,19],[260,194,21],[205,199,23],[163,185,0]].forEach(([x,y,a],i)=>{row+=feather(x,y,a,i===4&&stage<2?'#253430':i%2?blue:turq);});row+='</g>';
  if(stage<2){row+=target(278,147,37,19)+movable(453,122,`<g transform="rotate(${angle})"><path d="${petal}" fill="${turq}" stroke="#a6d8b9" stroke-width="2"/><path d="${petal}" fill="url(#jcVein)"/></g>`);}
- if(stage>=2){row+='<path d="M279 144L431 52l10 10-157 87z" fill="url(#jcGold)" stroke="#4d4429"/>';}
+ if(stage===2){row+=movable(426,66,'<g transform="rotate(-31)"><path d="M-38 -3q-8 3 0 6h36v-6z" fill="url(#jcGold)"/><path d="M-7 -5h46q5 5 0 10H-7z" fill="#be8c5c" stroke="#705436"/></g>')+target(282,146,44,18);}
  return row;
 }
 function collar(stage,count){
  let row=cord(64,83,531,83,65);
  const X=[133,194,259,327,395,459];
  X.forEach((x,i)=>{const t=(x-64)/467,y=83+2*t*(1-t)*65;
- let visible=i%2===0||stage>=2||i/2<count;
+ let visible=i%2===0||stage>=1||i/2<count;
  if(!visible){row+=target(x,y+25,20,24);return;}
  row+=flower(x,y+(stage>=2?33:23),i%3===0?red:blue);
- if(stage>=2||i%2===0){row+=`<ellipse cx="${x}" cy="${y+5}" rx="4" ry="9" fill="none" stroke="${gold}" stroke-width="3"/>`;}
+ if(stage>=2||i%2===0||(stage===1&&i/2<count)){row+=`<ellipse cx="${x}" cy="${y+5}" rx="4" ry="9" fill="none" stroke="${gold}" stroke-width="3"/>`;}
  });
- if(stage<2){row+=`<g transform="translate(486 191)"><path d="M-44 -18Q-30 -32 27 -29Q45 -25 48 -3L40 21Q2 33 -41 20Z" fill="#986449" stroke="#614834" stroke-width="4"/><path d="M-3 17Q-31 -8 -21 -10Q-16 -11 -5 -1Q-18 -30 -7 -24L1 -7Q9 -31 15 -23L10 -4Q28 -20 30 -10Q26 3 3 17Z" fill="#683f2b" stroke="#be8b69" stroke-width="2"/></g>`;}
+ if(stage===2){row+=target(460,118,23,17)+movable(107,173,'<path d="M-36 4Q-17 -11 34 0" fill="none" stroke="#e4c890" stroke-width="4"/>');}
+ if(stage===0){row+=`<g transform="translate(486 191)"><path d="M-44 -18Q-30 -32 27 -29Q45 -25 48 -3L40 21Q2 33 -41 20Z" fill="#986449" stroke="#614834" stroke-width="4"/><path d="M-3 17Q-31 -8 -21 -10Q-16 -11 -5 -1Q-18 -30 -7 -24L1 -7Q9 -31 15 -23L10 -4Q28 -20 30 -10Q26 3 3 17Z" fill="#683f2b" stroke="#be8b69" stroke-width="2"/></g>`;}
  return row;
 }
 function repair(v,test){
@@ -73,9 +75,9 @@ const parts={
  repair:['Space the beads','Test the hang']
 };
 const hints={
- bracelet:['Slide the loose bead onto the exposed end of the cord.','Draw the free end until the slack lifts without pinching the beads. Aim for the marked middle band.','The spacing is even. Tie the ends to hold the tension.'],
- inlay:['Rotate the cut blank until its long edge follows the empty feather cell. Aim for 12 degrees.','Drag your blank into the outlined cell. Its edges should sit inside the gold wall.','Draw the burnisher along the gold edge to secure the stone.'],
- collar:['Press material into the blossom mold three times to form the missing elements.','Fit a stringing loop to each newly made flower.','Draw the doubled cord through the loops to hang the finished row.'],
+ bracelet:['Slide the loose bead onto the exposed end of the cord.','Draw the free end until the slack lifts without pinching the beads. Aim for the marked middle band.','Draw the loose cord end into the marked loop to tie the closure.'],
+ inlay:['Rotate the cut blank until its long edge follows the empty feather cell. Aim for 12 degrees.','Drag your blank into the outlined cell. Its edges should sit inside the gold wall.','Bring the burnisher’s handle to the highlighted rim to secure the fitted stone.'],
+ collar:['Press material into the blossom mold three times to form the missing elements.','Fit a stringing loop to each newly made flower.','Pull the loose cord across the flowers to the outlined last loop.'],
  repair:['Spread the lower beads until their centers sit beneath the partners above.','Lift the repaired strand and check that both rows hang evenly.']
 };
 export function mountCraft(container,kind,done,cancel){
@@ -90,7 +92,7 @@ export function mountCraft(container,kind,done,cancel){
  function end(success){if(closed)return;closed=true;(success?done:cancel)?.();}
  function progress(){stage++;count=0;feedback.textContent='';render();if(stage<steps.length){stageName.tabIndex=-1;stageName.focus({preventScroll:true});}}
  function draw(){const view={bracelet:()=>bracelet(stage,value),inlay:()=>inlay(stage,value),collar:()=>collar(stage,count),repair:()=>repair(value,stage>=2)};scene.innerHTML=board+view[kind]();}
- function check(min,max,pass,miss){if(value>=min&&value<=max){progress();}else{feedback.textContent=miss;}}
+ function check(min,max,miss){if(value>=min&&value<=max){progress();}else{feedback.textContent=miss;}}
  function slider(label,min,max,unit,band){
  const box=node('label','jc-slider'),line=node('span','jc-slider-head',label),output=node('output','','');line.append(output);const input=document.createElement('input');input.type='range';input.min=min;input.max=max;input.value=value;
  const low=(band[0]-min)/(max-min)*100,high=(band[1]-min)/(max-min)*100;input.style.setProperty('--lo',low+'%');input.style.setProperty('--hi',high+'%');
@@ -104,9 +106,9 @@ export function mountCraft(container,kind,done,cancel){
   index.textContent=finished?'Complete':(stage+1)+' / '+steps.length;
   if(finished){stageName.textContent='Commission complete';hint.textContent={bracelet:'The knot holds the bead spacing around the wrist.',inlay:'The fitted stone lies flush within its gold partition.',collar:'The molded flowers now hang as a single wearable row.',repair:'The repaired row follows the curve of its partner.'}[kind];controls.append(action(kind==='repair'?'Return the strand':'Collect finished work',()=>end(true),true));return;}
   stageName.textContent=steps[stage];hint.textContent=hints[kind][stage];
-  if(kind==='bracelet'&&stage===1){slider('Cord tension',0,100,'%', [43,59]);controls.append(action('Test tension',()=>check(43,59,true,value<43?'The strand still sags. Draw a little more cord.':'The beads bunch together. Ease the tension.'),true));}
-  else if(kind==='inlay'&&stage===0){slider('Blank rotation',-60,60,'°',[7,17]);controls.append(action('Check the fit',()=>check(7,17,true,'The edges cross the gold wall. Turn the blank toward 12°.'),true));}
-  else if(kind==='repair'&&stage===0){slider('Bead spacing',10,90,'%', [46,54]);controls.append(action('Check alignment',()=>check(46,54,true,'Compare the paired beads at the right end. Adjust the lower strand toward the middle band.'),true));}
+  if(kind==='bracelet'&&stage===1){slider('Cord tension',0,100,'%', [43,59]);controls.append(action('Test tension',()=>check(43,59,value<43?'The strand still sags. Draw a little more cord.':'The beads bunch together. Ease the tension.'),true));}
+  else if(kind==='inlay'&&stage===0){slider('Blank rotation',-60,60,'°',[7,17]);controls.append(action('Check the fit',()=>check(7,17,'The edges cross the gold wall. Turn the blank toward 12°.'),true));}
+  else if(kind==='repair'&&stage===0){slider('Bead spacing',10,90,'%', [46,54]);controls.append(action('Check alignment',()=>check(46,54,'Compare the paired beads at the right end. Adjust the lower strand toward the middle band.'),true));}
   else if(kind==='collar'&&stage<2){repeat(stage===0?'Press blossom':'Fit stringing loop',progress);}
   else {const labels={bracelet:['Thread bead',null,'Tie the knot'],inlay:[null,'Seat turquoise','Burnish the edge'],collar:[null,null,'Draw through loops'],repair:[null,'Lift both strands']};direct(labels[kind][stage]);}
  }
@@ -114,11 +116,12 @@ export function mountCraft(container,kind,done,cancel){
  scene.addEventListener('pointerdown',e=>{
   if(closed||e.button!==0||drag)return;
   const hand=e.target.closest('[data-hand]'),eligible=kind==='bracelet'&&stage===0||kind==='inlay'&&stage===1;
-  if(eligible&&hand){const p=coords(e),[x,y]=kind==='bracelet'?[466,74]:[453,122];drag={id:e.pointerId,hand,dx:x-p.x,dy:y-p.y};scene.setPointerCapture(e.pointerId);e.preventDefault();return;}
+  const pickup=eligible?(kind==='bracelet'?[466,74,426,146]:[453,122,278,147]):stage===2?{bracelet:[516,154,495,137],inlay:[426,66,282,146],collar:[107,173,460,118]}[kind]:null;
+  if(pickup&&hand){const p=coords(e),[x,y,tx,ty]=pickup;drag={id:e.pointerId,hand,dx:x-p.x,dy:y-p.y,tx,ty,originX:p.x,originY:p.y};scene.setPointerCapture(e.pointerId);e.preventDefault();return;}
   if(kind==='collar'&&stage<2){const p=coords(e);if(stage===0&&p.x>430&&p.x<550&&p.y>150&&p.y<230||stage===1&&p.y>90&&p.y<180&&p.x>100&&p.x<495)controls.querySelector('button')?.click();}
  });
  scene.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const p=coords(e);drag.hand.setAttribute('transform','translate('+(p.x+drag.dx)+' '+(p.y+drag.dy)+')');});
- scene.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const p=coords(e),d=drag;drag=null;const [x,y]=kind==='bracelet'?[426,146]:[278,147];if(Math.hypot(p.x+d.dx-x,p.y+d.dy-y)<40){progress();}else{draw();feedback.textContent='The piece is back on the tray. Bring its center into the outlined opening.';}});
+ scene.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const p=coords(e),d=drag;drag=null;const [x,y]=[d.tx,d.ty];if(Math.hypot(p.x-d.originX,p.y-d.originY)>6&&Math.hypot(p.x+d.dx-x,p.y+d.dy-y)<40){progress();}else{draw();feedback.textContent='The piece is back on the tray. Bring its center into the outlined opening.';}});
  scene.addEventListener('pointercancel',()=>{drag=null;draw();});
  render();
 }
