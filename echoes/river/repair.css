@@ -1,0 +1,6 @@
+.rr-bench,.rr-figure{display:grid;gap:.65rem;margin:1rem 0;color:#ecdfbc}
+.rr-bench .rr-kicker,.rr-caption{font:600 .76rem/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.11em;color:#d5bf8a}
+.rr-view{display:block;width:min(100%,720px);height:auto;border:1px solid #7c734b;border-radius:.35rem;background:#1e302b;touch-action:none}
+.rr-bench .rr-title{color:#ffedc1;margin:0;font:normal clamp(1.4rem,3vw,2rem)/1.08 Georgia,serif}
+.rr-bench .rr-desc,.rr-bench .rr-status{margin:0;line-height:1.4}.rr-bench .rr-status{color:#d9d39d;font-size:.9rem}.rr-status:empty{display:none}
+.rr-tools{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}.rr-tools button{min-height:44px}.rr-tension{min-width:155px;flex:1;display:block;color:#e9ddb9;font:600 .85rem/1.4 system-ui,sans-serif}.rr-tension output{float:right}.rr-tension input{width:100%;display:block;min-height:34px;accent-color:#dfc989}.rr-figure{max-width:720px}.rr-caption{font-size:.75rem}

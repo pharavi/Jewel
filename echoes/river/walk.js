@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {makeLife} from './life.js';
 import {buildTown} from './town.js';
 import {createActor} from './cast.js';
 import {SoftwareRenderer} from '../game/software.js';
@@ -11,6 +12,7 @@ export async function openWorld(canvas,kind,events){
  const [player,maker,witness,townie]=actors, p=player.position;
  scene.add(...actors);p.set(0,0,12);
  for(const [name,actor] of [['maker',maker],['witness',witness]]){const s=town.stations[name];actor.position.set(s.x,0,s.z);actor.rotation.y=s.yaw}
+ const life=makeLife(T,scene,kind,town,{maker,witness,townie},events);
  const find=town.stations.find,pickup=new T.Group(),mat=new T.MeshStandardMaterial({color:['heart','royal'].includes(kind)?0xe2ac4b:0x45c4b5,roughness:.32});
  for(let i=0;i<3;i++){
    const geom=kind==='heart'||kind==='wah'?new T.TorusGeometry(.1,.032,8,14):kind==='royal'?new T.IcosahedronGeometry(.12,0):new T.CylinderGeometry(.12,.11,.075,7);
@@ -41,24 +43,24 @@ export async function openWorld(canvas,kind,events){
    const chain=[];for(let c=found;c&&parent.get(key(...c));c=parent.get(key(...c)))chain.push([c[0]/2,c[1]/2]);
    route=chain.reverse();
  }
- function go(id){const a=town.stations[id].approach;pathTo(a.x,a.z)}
+ function go(id){life.release();const a=town.stations[id].approach;pathTo(a.x,a.z)}
  function keyDown(e){if(!active||e.target.matches('textarea,input'))return;
-   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'].includes(e.code)){keys.add(e.code);route=[];e.preventDefault()}
+   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'].includes(e.code)){life.release();keys.add(e.code);route=[];e.preventDefault()}
    if(e.code==='KeyE'&&near&&!e.repeat)events.interact(near)
  }
  function keyUp(e){keys.delete(e.code)}
- function stickMove(e){const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,len=Math.max(27,Math.hypot(x,y));joy=[x/len,y/len];thumb.style.transform='translate('+joy[0]*23+'px,'+joy[1]*23+'px)';route=[]}
+ function stickMove(e){life.release();const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,len=Math.max(27,Math.hypot(x,y));joy=[x/len,y/len];thumb.style.transform='translate('+joy[0]*23+'px,'+joy[1]*23+'px)';route=[]}
  stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);stickMove(e)};stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))stickMove(e)};stick.onlostpointercapture=()=>{joy=[0,0];thumb.style.transform=''};
  canvas.onpointerdown=e=>{if(!active)return;canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,yaw,tilt,moved:false}};
- canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6){drag.moved=true;yaw=drag.yaw-dx*.006;tilt=clamp(drag.tilt+dy*.003,-.15,.48)}};
+ canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6){life.release();drag.moved=true;yaw=drag.yaw-dx*.006;tilt=clamp(drag.tilt+dy*.003,-.15,.48)}};
  canvas.onpointercancel=()=>drag=null;
- canvas.onpointerup=e=>{if(!active||!drag)return;if(!drag.moved){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+ canvas.onpointerup=e=>{if(!active||!drag)return;if(!drag.moved){life.release();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
    const h=ray.intersectObjects([maker,witness,...(pickup.visible?[pickup]:[])],true)[0];
    if(h){let o=h.object;while(o&&!([maker,witness,pickup].includes(o)))o=o.parent;const id=o===maker?'maker':o===witness?'witness':'find';if(distance(id)<2.8)events.interact(id);else go(id)}
    else{const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());if(hit&&Math.abs(hit.x)<12&&hit.z>-14&&hit.z<13)pathTo(hit.x,hit.z)}
  }drag=null};
  const distance=id=>Math.hypot(p.x-town.stations[id].x,p.z-town.stations[id].z);
- function setActive(v){active=v;keys.clear();joy=[0,0];route=[];drag=null;if(!v)pin.hidden=true}
+ function setActive(v){if(!v)life.release();active=v;keys.clear();joy=[0,0];route=[];drag=null;if(!v)pin.hidden=true}
  function loop(ms){
    frame=requestAnimationFrame(loop);const t=ms/1000,dt=clamp(t-last,0,.28);last=t;if(!active)return;
    const prev=p.clone();let dx=0,dz=0;
@@ -77,18 +79,18 @@ export async function openWorld(canvas,kind,events){
      yaw+=dt*1.8*((keys.has('ArrowLeft')?1:0)-(keys.has('ArrowRight')?1:0));const k=dt*(keys.has('ShiftLeft')?6:3.7)/Math.max(1,Math.hypot(dx,dz));move((Math.cos(yaw)*dx+Math.sin(yaw)*dz)*k,(-Math.sin(yaw)*dx+Math.cos(yaw)*dz)*k)}
    const walk=p.distanceTo(prev)>.005;
    if(walk)player.rotation.y=Math.atan2(p.x-prev.x,p.z-prev.z);bob+=walk?dt*6:0;
-   player.userData.animate(t,walk?'walk':'idle');maker.userData.animate(t,'work');witness.userData.animate(t,'gesture');
-   townie.position.set(1.1*Math.sin(t*.16),0,-2+5*Math.sin(t*.23));townie.rotation.y=Math.cos(t*.23)>0?0:Math.PI;townie.userData.animate(t,'walk');
+   player.userData.animate(t,walk?'walk':'idle');
+   const observer=['heart','flowers'].includes(kind)?maker:witness;observer.userData.animate(t,'idle');life.update(t,dt,p);
    pickup.rotation.y=.15*Math.sin(t*.8);town.update(t,dt);
    const visible=['maker','find','witness'].filter(id=>id!=='find'||pickup.visible);
    near=visible.filter(id=>distance(id)<2.65).sort((a,b)=>a===target?-1:b===target?1:distance(a)-distance(b))[0]||null;
-   goal.set(p.x+3.15*Math.sin(yaw),2.22+tilt*3,p.z+3.15*Math.cos(yaw));camera.position.lerp(goal,1-Math.exp(-dt*11));
-   look.set(p.x-Math.sin(yaw),1.18,p.z-Math.cos(yaw));camera.lookAt(look);camera.updateMatrixWorld();
-   if(target){const s=town.stations[target];proj.set(s.x,s.y+(target==='find'?.35:1.97),s.z).project(camera);pin.hidden=proj.z>1||proj.z<0||Math.abs(proj.x)>.94||Math.abs(proj.y)>.88;pin.style.left=(proj.x+1)*50+'%';pin.style.top=(1-proj.y)*50+'%'}else pin.hidden=true;
+   goal.set(p.x+3.15*Math.sin(yaw),2.22+tilt*3,p.z+3.15*Math.cos(yaw));if(life.watching)goal.copy(life.cameraAt);camera.position.lerp(goal,1-Math.exp(-dt*(life.watching?4:11)));
+   look.set(p.x-Math.sin(yaw),1.18,p.z-Math.cos(yaw));if(life.watching)look.copy(life.focus);camera.lookAt(look);camera.updateMatrixWorld();
+   if(target&&!life.watching){const s=town.stations[target];proj.set(s.x,s.y+(target==='find'?.35:1.97),s.z).project(camera);pin.hidden=proj.z>1||proj.z<0||Math.abs(proj.x)>.94||Math.abs(proj.y)>.88;pin.style.left=(proj.x+1)*50+'%';pin.style.top=(1-proj.y)*50+'%'}else pin.hidden=true;
    events.update(near,target?distance(target):0,route.length>0);
    if(gl||t-drawAt>.085){renderer.render(scene,camera);drawAt=t}
  }
  camera.position.set(0,2.4,15);player.rotation.y=Math.PI;window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
  frame=requestAnimationFrame(loop);
- return {go,setActive,setTarget(id){target=id},collect(v){pickup.visible=!v},wear(v){player.userData.wear(v)},dispose(){cancelAnimationFrame(frame);window.removeEventListener('resize',resize);window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);scene.traverse(o=>o.geometry?.dispose());renderer.dispose?.();pin.hidden=true}}
+ return {go,setActive,watch(){route=[];keys.clear();joy=[0,0];return life.watch()},showPiece:life.showPiece,setTarget(id){target=id},collect(v){pickup.visible=!v},wear(v){player.userData.wear(v)},dispose(){cancelAnimationFrame(frame);window.removeEventListener('resize',resize);window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);scene.traverse(o=>o.geometry?.dispose());renderer.dispose?.();pin.hidden=true}}
 }
