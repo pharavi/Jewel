@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {makeLife} from './life.js';
-import {buildTown} from './town.js';
-import {createActor} from './cast.js';
+import {makeLife} from './life.js?v=final1';
+import {buildTown} from './town.js?v=final1';
+import {createActor} from './cast.js?v=final1';
 import {SoftwareRenderer} from '../game/software.js';
 const clamp=T.MathUtils.clamp;
 export async function openWorld(canvas,kind,events){

@@ -1,6 +1,6 @@
 // A loan can be studied directly at the museum. Expedition notebooks remain separate.
-import {ids,eras} from './stories.js';
-import {mountTreasure} from './treasures.js';
+import {ids,eras} from './stories.js?v=final1';
+import {mountTreasure} from './treasures.js?v=final1';
 const evidence={
  wah:['Glazed tubes','Linen ties'],royal:['Royal cartouche','Kneeling Heh'],
  heart:['Gold harness','Engraved appeal'],flowers:['Lotus petals','Stringing loops']

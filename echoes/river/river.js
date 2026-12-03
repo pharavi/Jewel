@@ -1,10 +1,10 @@
-import {eras,ids,connections} from './stories.js';
-import {bench} from './bench.js';
-import {mountTreasure} from './treasures.js';
-import {mountExhibition} from './exhibition.js';
-import {enablePerformance,voice,foley} from './performance.js';
-import {repair,displayCollar} from './repair.js';
-import {reveal} from './reveal.js';
+import {eras,ids,connections} from './stories.js?v=final1';
+import {bench} from './bench.js?v=final1';
+import {mountTreasure} from './treasures.js?v=final1';
+import {mountExhibition} from './exhibition.js?v=final1';
+import {enablePerformance,voice,foley} from './performance.js?v=final1';
+import {repair,displayCollar} from './repair.js?v=final1';
+import {reveal} from './reveal.js?v=final1';
 import {accent,ambience} from '../campaign/sound.js';
 const $=id=>document.getElementById(id), key='jewel.river.1';
 const empty=()=>({steps:0,details:[],piece:'',label:'',theory:''});
@@ -46,7 +46,7 @@ async function enter(id){
  if(loading)return;loading=true;const previous=kind;if(data.audio){enablePerformance(true);ambience(true).catch(()=>{})}
  try{
  const c=panel(eras[id].city,'Crossing the river');c.append(elem('p','Preparing the district, workshop and townspeople…'));$('exit').hidden=true;
- world?.dispose();world=null;near=null;kind=id;const {openWorld}=await import('./walk.js');
+ world?.dispose();world=null;near=null;kind=id;const {openWorld}=await import('./walk.js?v=final1');
  world=await openWorld($('world'),kind,{interact,life(text){$('caption').textContent=text},sound(type,pan,gain){foley(type,pan,1/Math.max(.04,gain||.04))},update(n,d,r){near=n;update(d,r)}});
  data.kind=kind;$('caption').textContent='';save();if(kind==='flowers'&&book().piece)world.showPiece(book().piece);world.setTarget(objective());world.collect(book().steps>=2);world.wear(ids.filter(id=>data.books[id].piece));
  $('home').hidden=true;$('hud').hidden=false;close();
